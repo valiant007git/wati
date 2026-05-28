@@ -1,6 +1,10 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 from sqlalchemy import String, Text, ForeignKey, DateTime, Index
 from sqlalchemy.orm import relationship, mapped_column, Mapped
 from .database import Base
@@ -17,7 +21,7 @@ class Business(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     twilio_phone_number: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
     system_prompt: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
     faqs: Mapped[list["FAQ"]] = relationship(
         "FAQ", back_populates="business", cascade="all, delete-orphan", lazy="selectin"
@@ -36,7 +40,7 @@ class FAQ(Base):
     )
     question: Mapped[str] = mapped_column(Text, nullable=False)
     answer: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
     business: Mapped["Business"] = relationship("Business", back_populates="faqs")
 
@@ -52,9 +56,9 @@ class Conversation(Base):
         String(36), ForeignKey("businesses.id"), nullable=False
     )
     customer_phone: Mapped[str] = mapped_column(String(50), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+        DateTime, default=_now, onupdate=_now
     )
 
     business: Mapped["Business"] = relationship("Business", back_populates="conversations")
@@ -75,6 +79,6 @@ class Message(Base):
     )
     role: Mapped[str] = mapped_column(String(20), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
     conversation: Mapped["Conversation"] = relationship("Conversation", back_populates="messages")
