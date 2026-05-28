@@ -1,6 +1,3 @@
-import pytest
-
-
 async def _create_business(client, phone: str):
     r = await client.post("/api/businesses", json={"name": "Biz", "twilio_phone_number": phone})
     return r.json()["id"]
@@ -11,6 +8,11 @@ async def test_list_conversations_empty(client):
     r = await client.get(f"/api/businesses/{biz_id}/conversations")
     assert r.status_code == 200
     assert r.json() == []
+
+
+async def test_list_conversations_bad_business_id(client):
+    r = await client.get("/api/businesses/00000000-0000-0000-0000-000000000000/conversations")
+    assert r.status_code == 404
 
 
 async def test_list_conversations_with_data(db_session, client):
@@ -55,3 +57,8 @@ async def test_get_messages(db_session, client):
     assert msgs[0]["role"] == "user"
     assert msgs[0]["content"] == "Hi"
     assert msgs[2]["content"] == "Bye"
+
+
+async def test_get_messages_not_found(client):
+    r = await client.get("/api/conversations/00000000-0000-0000-0000-000000000000/messages")
+    assert r.status_code == 404

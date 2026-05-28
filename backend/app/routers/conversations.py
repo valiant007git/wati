@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from ..database import get_session
-from ..models import Conversation, Message
+from ..models import Business, Conversation, Message
 from ..schemas import ConversationSummaryResponse, MessageResponse
 
 router = APIRouter(prefix="/api")
@@ -16,6 +16,10 @@ async def list_conversations(
     page_size: int = 20,
     session: AsyncSession = Depends(get_session),
 ):
+    biz_result = await session.execute(select(Business.id).where(Business.id == business_id))
+    if biz_result.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="Business not found")
+
     offset = (page - 1) * page_size
     result = await session.execute(
         select(Conversation)
@@ -50,6 +54,12 @@ async def list_conversations(
 
 @router.get("/conversations/{conversation_id}/messages", response_model=list[MessageResponse])
 async def get_messages(conversation_id: str, session: AsyncSession = Depends(get_session)):
+    conv_result = await session.execute(
+        select(Conversation.id).where(Conversation.id == conversation_id)
+    )
+    if conv_result.scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
     result = await session.execute(
         select(Message)
         .where(Message.conversation_id == conversation_id)
