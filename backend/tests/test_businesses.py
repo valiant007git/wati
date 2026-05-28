@@ -1,6 +1,3 @@
-import pytest
-import app.models  # noqa: F401 — ensures SQLAlchemy models register with Base.metadata
-
 
 async def test_list_businesses_empty(client):
     r = await client.get("/api/businesses")

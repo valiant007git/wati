@@ -4,6 +4,7 @@ from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 from app.database import Base, get_session
+import app.models  # noqa: F401 — registers all ORM models with Base.metadata
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
