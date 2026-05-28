@@ -1,14 +1,19 @@
+import asyncio
 import os
 from logging.config import fileConfig
-from sqlalchemy import engine_from_config, pool
-from sqlalchemy.ext.asyncio import AsyncEngine
+
 from alembic import context
 from dotenv import load_dotenv
+from sqlalchemy import pool
+from sqlalchemy.ext.asyncio import create_async_engine
 
 load_dotenv()
 
 config = context.config
-config.set_main_option("DATABASE_URL", os.getenv("DATABASE_URL", ""))
+config.set_main_option(
+    "DATABASE_URL",
+    os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./wati.db"),
+)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -31,8 +36,6 @@ def do_run_migrations(connection):
 
 
 async def run_async_migrations() -> None:
-    from sqlalchemy.ext.asyncio import create_async_engine
-
     connectable = create_async_engine(
         config.get_main_option("DATABASE_URL"),
         poolclass=pool.NullPool,
@@ -43,7 +46,6 @@ async def run_async_migrations() -> None:
 
 
 def run_migrations_online() -> None:
-    import asyncio
     asyncio.run(run_async_migrations())
 
 
